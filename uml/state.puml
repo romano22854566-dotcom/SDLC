@@ -1,46 +1,64 @@
 @startuml
+title Диаграмма состояний: Жизненный цикл суточной записи (HabitRecord)
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 12
-skinparam roundcorner 8
 skinparam shadowing false
+skinparam roundCorner 12
+skinparam nodesep 45
+skinparam ranksep 45
 
 skinparam state {
-    BackgroundColor white
-    BorderColor #333333
-    BorderThickness 1.2
-    FontColor black
+    BackgroundColor #F8FAFC
+    BorderColor #1E3A5F
+    BorderThickness 1
+    FontColor #0F172A
     FontSize 12
-    ArrowColor #333333
-    ArrowThickness 1.1
+    ArrowColor #1E3A5F
+    ArrowThickness 1
 }
 
-title Диаграмма состояний: Жизненный цикл суточной записи привычек (HabitRecord)
+[*] -right-> Draft : openDay()
 
-[*] --> Draft : Наступление календарной даты
+state "Черновик (Draft)" as Draft #EFF6FF {
+    Draft : entry / loadSettings(UserSettings)
+    Draft : do / initEmptyCounters()
+}
 
-state "Черновик (Draft)" as Draft : Загрузка индивидуальных норм из настроек
-Draft --> InProgress : onInputData() / Ввод сна, воды, питания
+state "В процессе ввода (InProgress)" as InProgress #FEFCE8 {
+    InProgress : entry / isDirty = true
+    InProgress : do / trackWaterAndMeals()
+}
 
-state "В процессе ввода (InProgress)" as InProgress : Заполнение параметров пользователем
+state "Рассчитана (Evaluated)" as Evaluated #F0FDF4 {
+    Evaluated : entry / calcDisciplineScore(D)
+    Evaluated : do / setColor(Green / Yellow / Red)
+}
 
-InProgress --> Successful : [D >= 80%] / Инкремент стрика
-InProgress --> Partial : [50% <= D < 80%] / Стрик сохранен
-InProgress --> Failed : [D < 50%] / Обнуление стрика (0)
+state "Атомарное сохранение" as Saving #F3E8FF {
+    Saving : entry / write("habits_db.json.tmp")
+    Saving : do / fsync() + fs::rename()
+}
 
-state "Успешный день (Successful)" as Successful : Статус GREEN в календаре
-state "Частичный день (Partial)" as Partial : Статус YELLOW в календаре
-state "Срыв режима (Failed)" as Failed : Статус RED в календаре
+state "Ошибка записи (IOError)" as IOError #FEF2F2 {
+    IOError : entry / log("habits_error.log") + alert()
+    IOError : do / restoreBackup(".bak")
+}
 
-Successful --> Persisted : commit() / Атомарная запись в habits_db.json
-Partial --> Persisted : commit() / Атомарная запись в habits_db.json
-Failed --> Persisted : commit() / Атомарная запись в habits_db.json
+state "Зафиксирована (Persisted)" as Persisted #EFF6FF {
+    Persisted : entry / emit dataSaved()
+    Persisted : do / updateCalendarCell()
+}
 
-state "Зафиксирована (Persisted)" as Persisted : Запись синхронизирована с диском
+Draft -down-> InProgress : inputHabitData()
+InProgress -down-> Evaluated : saveClicked() [данные валидны]
+InProgress -up-> Draft : resetDay() [подтверждено]
+Evaluated -up-> InProgress : editData() [корректировка]
 
-Persisted --> InProgress : onEditRecord() / Корректировка данных
-Persisted --> Archived : onMidnight() / Смена календарной даты
+Evaluated -down-> Saving : commitRecord() [isDirty]
+Saving -[#B91C1C]down-> IOError : ioError()
+IOError -[#B45309]up-> Saving : retrySave()
 
-state "Архивная (Archived)" as Archived : Доступна для чтения и экспорта в CSV
-
-Archived --> [*]
+Saving -[#166534]left-> Persisted : renameOk()
+Persisted -up-> InProgress : editSavedRecord()
+Persisted -down-> [*] : midnightRollover() / archive
 @enduml

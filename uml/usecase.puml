@@ -1,67 +1,79 @@
 @startuml
+title Диаграмма вариантов использования системы «HabitFlow C++»
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 13
-skinparam roundcorner 8
 skinparam shadowing false
+skinparam packageStyle rectangle
 
 skinparam rectangle {
-    BackgroundColor white
-    BorderColor #4A3B69
-    BorderThickness 1.2
+    BackgroundColor #FFFFFF
+    BorderColor #1E3A5F
+    BorderThickness 2
+    FontColor #0F172A
     FontSize 14
     FontStyle bold
-    FontColor #333333
 }
 
 skinparam usecase {
-    BackgroundColor white
-    BorderColor #4A3B69
-    BorderThickness 1.2
-    FontColor black
-    FontSize 13
-    ArrowColor #4A3B69
-    ArrowThickness 1.1
+    BackgroundColor #F8FAFC
+    BorderColor #1E3A5F
+    BorderThickness 1
+    FontColor #0F172A
+    FontSize 12
+    ArrowColor #1E3A5F
+    ArrowThickness 1
 }
 
 skinparam actor {
-    BorderColor #4A3B69
-    FontColor black
-    FontSize 13
+    BackgroundColor #FFFFFF
+    BorderColor #1E3A5F
+    FontColor #0F172A
+    FontSize 12
 }
 
 left to right direction
+skinparam nodesep 20
+skinparam ranksep 60
 
-actor "Пользователь" as User
+actor "Пользователь\n(Студент / Пользователь ПК)" as User
 
-rectangle "ИС «HabitFlow C++»" {
+rectangle "Десктопный трекер привычек «HabitFlow C++»" {
+    usecase "Экспортировать\nисторию в CSV" as UC_Export
     usecase "Ввести показатели\nсна и питания" as UC_Data
-    usecase "Учесть порцию\nводы (+250/+500 мл)" as UC_Water
-    usecase "Настроить нормы\nпривычек" as UC_Settings
-    usecase "Экспортировать историю\nв CSV" as UC_Export
-    usecase "Просмотреть\nкалендарь" as UC_Calendar
-    
-    usecase "Рассчитать суточную\nдисциплину" as UC_Calc
-    usecase "Анализировать серию\nдней (стрик)" as UC_Streak
-    
-    usecase "Сохранить запись\nв JSON" as UC_Save
-    usecase "Подать звуковой сигнал\nотдыха (50/10)" as UC_Timer
+    usecase "Учесть порцию\nводы (+250 / +500 мл)" as UC_Water
+    usecase "Настроить целевые\nнормы привычек" as UC_Settings
+    usecase "Просмотреть\nкалендарь дисциплины" as UC_Calendar
+    usecase "Свернуть / восстановить\nокно в трей" as UC_Tray
+
+    usecase "Валидировать\nдиапазоны данных" as UC_Validate #F0FDF4
+    usecase "Рассчитать суточный\nпроцент дисциплины" as UC_Calc #F0FDF4
+    usecase "Атомарно сохранить\nв JSON (Safe Save)" as UC_Save #F0FDF4
+
+    usecase "Анализировать серию\nдней (стрик и рекорд)" as UC_Streak #FEFCE8
+    usecase "Подать звуковой сигнал\nотдыха (таймер 50/10)" as UC_Timer #FEFCE8
 }
 
-actor "Системный таймер" as Timer
+actor "Файловая\nсистема ОС" as FS
+actor "Системный\nтаймер (QTimer)" as Timer
 
-User -- UC_Data
-User -- UC_Water
-User -- UC_Calendar
-User -- UC_Settings
-User -- UC_Export
+User --> UC_Export
+User --> UC_Data
+User --> UC_Water
+User --> UC_Settings
+User --> UC_Calendar
+User --> UC_Tray
 
-UC_Data ..> UC_Calc : <<include>>
-UC_Water ..> UC_Calc : <<include>>
-UC_Calc ..> UC_Save : <<include>>
+UC_Data .[#166534].> UC_Validate : <<include>>
+UC_Data .[#166534].> UC_Calc : <<include>>
+UC_Water .[#166534].> UC_Calc : <<include>>
+UC_Settings .[#166534].> UC_Validate : <<include>>
+UC_Validate .[#166534].> UC_Save : <<include>>
+UC_Calc .[#166534].> UC_Save : <<include>>
 
-UC_Calendar <.. UC_Streak : <<extend>>
+UC_Calendar <.[#B45309]. UC_Streak : <<extend>>
+UC_Tray <.[#B45309]. UC_Timer : <<extend>>
 
-UC_Save -[hidden]down-> UC_Timer
-
-UC_Timer -- Timer
+UC_Export --> FS
+UC_Save --> FS
+UC_Timer <-- Timer
 @enduml

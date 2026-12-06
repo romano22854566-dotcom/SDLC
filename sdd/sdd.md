@@ -247,7 +247,7 @@ HabitFlow/
 - **ID:** `VIEW-007-UseCase`
 - **Title:** Модель функциональных вариантов использования системы
 - **Viewpoint:** Use Case & Requirements Viewpoint
-- **Representation:** Диаграмма вариантов использования (`uml/img/usecase.png`) разработана в соответствии со стандартами UML 2.5. На диаграмме отражены действующие лица: `Пользователь` (основной актор), `Системный таймер` (служба времени 50/10) и `Файловая система (ОС)`. Смоделированы 10 прецедентов с отношениями `<<include>>` (включение расчета дисциплины и атомарного сохранения) и `<<extend>>` (расширение календаря детальным анализом стрика и службы трея звуковым алертом).
+- **Representation:** Диаграмма вариантов использования (`uml/img/usecase.png`) разработана в соответствии со стандартами UML 2.5. На диаграмме отражены действующие лица: `Пользователь` (основной актор), `Системный таймер (QTimer)` и `Файловая система ОС`. Смоделированы 11 прецедентов с отношениями `<<include>>` (обязательная валидация диапазонов, расчет суточной дисциплины и атомарное сохранение) и `<<extend>>` (расширение календаря анализом стрика и трея звуковым сигналом 50/10).
 - **Диаграмма:** ![Use Case Diagram](../uml/img/usecase.png)
 - **Traceability:** Реализует `SYS-F-001` .. `SYS-F-011`, специфицировано в `docs/glossary.md` и `docs/supplementary-spec.md`.
 
@@ -255,7 +255,7 @@ HabitFlow/
 - **ID:** `VIEW-008-Activity`
 - **Title:** Алгоритмический процесс фиксации привычек и атомарного расчета
 - **Viewpoint:** Activity & Process Viewpoint
-- **Representation:** Диаграмма активности (`uml/img/activity.png`) детализирует сквозной поток обработки данных по 4 дорожкам ответственности (swimlanes): `Пользователь`, `Интерфейс (GUI / Presenter)`, `Ядро (Core Domain)`, `Хранилище (JSON DB)`. Включает параллельный ввод привычек (fork/join), валидацию диапазонов, вычисление интегрального процента дисциплины по формуле 5 норм, ветвление по порогу 80% (инкремент/сброс стрика) и надежный сброс на диск через временный файл `.tmp` и `fsync()`.
+- **Representation:** Диаграмма активности (`uml/img/activity.png`) детализирует пошаговый поток управления при вводе суточных привычек: загрузка норм `UserSettings`, ввод показателей (сон, вода `+250/+500 мл`, питание), проверка валидности диапазонов, расчет процента дисциплины `D` по 5 нормам, ветвление по порогу `D >= 80%` (инкремент или сброс стрика) и надежный сброс в JSON через временный файл `.tmp`, `fsync()` и `fs::rename()` с защитой от сбоя ввода-вывода и примечанием о фоновой работе таймера 50/10.
 - **Диаграмма:** ![Activity Diagram](../uml/img/activity.png)
 - **Traceability:** Реализует `SYS-F-001..006`, `SYS-Q-001` (Performance < 5 ms), `SYS-Q-003` (Atomic reliability).
 
@@ -263,7 +263,7 @@ HabitFlow/
 - **ID:** `VIEW-009-StateMachine`
 - **Title:** Жизненный цикл сущности HabitRecord
 - **Viewpoint:** State Dynamics Viewpoint
-- **Representation:** Диаграмма состояний (`uml/img/state.png`) формализует жизненный цикл суточной записи: `Uninitialized` $\rightarrow$ `Draft` $\rightarrow$ `InProgress` $\rightarrow$ `Validating` $\rightarrow$ `Calculating` $\rightarrow$ (`CompletedSuccessful` / `CompletedPartial` / `FailedDay`) $\rightarrow$ `AtomicSaving` $\rightarrow$ `Persisted` $\rightarrow$ `Archived`. Предусмотрен режим защиты от аппаратных сбоев `RecoveryMode` с откатом к резервной копии `.bak`.
+- **Representation:** Диаграмма состояний (`uml/img/state.png`) формализует конечный автомат жизненного цикла суточной записи: `Черновик (Draft)` $\rightarrow$ `В процессе ввода (InProgress)` $\rightarrow$ `Рассчитана (Evaluated)` $\rightarrow$ `Атомарное сохранение` $\rightarrow$ `Зафиксирована (Persisted)` $\rightarrow$ `[*]` (архивация в полночь). Предусмотрены внутренние действия `entry`/`do`, возвраты на корректировку и контур обработки сбоя `Ошибка записи (IOError)` с откатом к `.bak` и повторным сохранением `retrySave()`.
 - **Диаграмма:** ![State Machine Diagram](../uml/img/state.png)
 - **Traceability:** Реализует `SYS-F-003`, `SYS-F-005`, `SYS-Q-003` (Reliability).
 
@@ -271,7 +271,7 @@ HabitFlow/
 - **ID:** `VIEW-010-Sequence`
 - **Title:** Протокол взаимодействия компонентов при сохранении дня
 - **Viewpoint:** Interaction & Sequence Viewpoint
-- **Representation:** Диаграмма последовательности (`uml/img/sequence.png`) отображает упорядоченный во времени обмен сообщениями между линиями жизни (Lifelines): `User`, `TrackerView`, `HabitPresenter`, `DisciplineCalculator`, `StreakManager`, `JsonStorage`, `SystemTrayService`. Содержит синхронные вызовы (`->`), асинхронные сигналы Qt (`->>`), ответные сообщения (`-->`), спецификации выполнения (Execution Specs), фрейм ссылки `ref` (Handle Atomic File Swap) и временное ограничение длительности `{duration < 25ms}`.
+- **Representation:** Диаграмма последовательности (`uml/img/sequence.png`) отображает упорядоченный во времени обмен сообщениями между линиями жизни: `Пользователь`, `:MainWindow`, `:HabitPresenter`, `:DisciplineCalculator`, `:StreakManager`, `:JsonStorage`, `:SystemTrayService`. Включает пронумерованные синхронные вызовы (`->`), асинхронные сигналы Qt (`->>`), ответные сообщения (`-->`), комбинированные фрагменты `alt` и `opt`, фрейм `ref` (Handle Atomic File Swap), ограничение длительности `{< 25 ms}` и красные поясняющие выноски к нотации UML.
 - **Диаграмма:** ![Sequence Diagram](../uml/img/sequence.png)
 - **Traceability:** Реализует `SYS-F-001..006`, `SYS-F-011`, обосновано в [ADR-0004](../adr/0004-dynamic-uml-modeling-and-signal-slot-architecture.md).
 

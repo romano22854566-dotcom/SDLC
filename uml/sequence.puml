@@ -1,84 +1,99 @@
 @startuml
+title Диаграмма последовательности: Сценарий сохранения дня (sd SaveHabitDay)
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 12
-skinparam roundcorner 6
 skinparam shadowing false
+skinparam roundCorner 6
+skinparam participantPadding 14
 
 skinparam sequence {
-    ArrowColor #333333
-    ArrowThickness 1.2
-    ActorBorderColor #333333
-    ActorBackgroundColor white
-    LifeLineBorderColor #333333
-    LifeLineBackgroundColor white
-    ParticipantBorderColor #333333
-    ParticipantBackgroundColor white
+    ArrowColor #1E3A5F
+    ArrowThickness 1
+    ActorBorderColor #1E3A5F
+    ActorBackgroundColor #FFFFFF
+    LifeLineBorderColor #334155
+    LifeLineBackgroundColor #EFF6FF
+    ParticipantBorderColor #1E3A5F
+    ParticipantBackgroundColor #F8FAFC
+    ParticipantFontColor #0F172A
     ParticipantFontSize 12
     ParticipantFontStyle bold
+    BoxBorderColor #94A3B8
 }
 
 skinparam note {
-    BackgroundColor white
+    BackgroundColor #FFF1F2
     BorderColor #DC2626
-    FontColor #DC2626
+    FontColor #B91C1C
     FontSize 11
 }
 
-title Диаграмма последовательности: Сценарий фиксации показателей дня (sd SaveHabitDay)
+actor "Пользователь" as User
+participant ":MainWindow\n«GUI»" as View
+participant ":HabitPresenter\n«Presenter»" as Presenter
+participant ":DisciplineCalculator\n«Domain»" as Calc
+participant ":StreakManager\n«Domain»" as Streak
+participant ":JsonStorage\n«Infrastructure»" as Storage
+participant ":SystemTrayService\n«Service»" as Tray
 
-actor "Пользователь\n:User" as User
-participant "view\n:TrackerView" as View
-participant "presenter\n:HabitPresenter" as Presenter
-participant "calc\n:DisciplineCalculator" as Calc
-participant "streak\n:StreakManager" as Streak
-participant "storage\n:JsonStorage" as Storage
-participant "tray\n:SystemTrayService" as Tray
-
-note over User, View
-  <b>[lifeline]</b> Линия жизни объекта
+note over View, Presenter
+  <b>[lifeline]</b> Линии жизни
+  взаимодействующих объектов
 end note
 
-User -> View : onSaveClicked()
+autonumber
+User -> View : clickSaveDay()
 activate View
 note right : <b>[synchronous message]</b>\nСинхронный вызов
 
-View -> Presenter : onSaveRecord(recordData)
+View -> Presenter : saveRecord(recordData)
 activate Presenter
-note right : <b>[execution specification]</b>\nФокус управления (активация)
+note right : <b>[execution specification]</b>\nФокус управления
 
 Presenter -> Calc : calculateDailyScore(record, settings)
 activate Calc
-Calc --> Presenter : score = 84.5%
-note left : <b>[return message]</b>\nВозврат результата расчета
+Calc --> Presenter : score (0..100%)
+note left : <b>[return message]</b>\nВозврат результата
 deactivate Calc
 
-Presenter -> Streak : updateStreak(score)
-activate Streak
-Streak --> Presenter : streakInfo {count: 5, record: 12}
-deactivate Streak
+alt #FFFBEB D >= 80% (норма выполнена)
+    Presenter -> Streak : incrementStreak(date)
+    activate Streak
+    Streak --> Presenter : streakInfo (count, record)
+    deactivate Streak
+else #FEF2F2 <color:transparent>__________________</color>D < 80% (срыв нормы)
+    Presenter -> Streak : resetStreak()
+    activate Streak
+    Streak --> Presenter : streakInfo (0, record)
+    deactivate Streak
+end
 
 Presenter -> Storage : saveAtomic(record, streakInfo)
 activate Storage
-
-note over Storage : <b>[duration constraint]</b>\n{duration < 25ms} Ограничение длительности
+note over Storage
+  <b>[duration constraint]</b>
+  <b>{< 25 ms}</b> Время записи
+end note
 
 ref over Storage
-  <b>[interaction use (ref)]</b>
-  <b>Фрейм Handle Atomic File Swap:</b>
-  Запись habits_db.json.tmp -> fsync() -> fs::rename()
+  <b><color:#DC2626>[interaction use (ref)]</color></b>
+  <b>Handle Atomic File Swap:</b>
+  .tmp -> fsync() -> fs::rename()
 end ref
 
-Storage --> Presenter : status = true
+Storage --> Presenter : SaveResult(ok)
 deactivate Storage
 
-Presenter ->> Tray : showNotification("День закрыт: 84.5%! Стрик 5 дней")
-activate Tray
-note right : <b>[asynchronous message]</b>\nАсинхронный сигнал Qt Signal/Slot
-deactivate Tray
+opt #F0FDF4 Дневная норма выполнена (D >= 80%)
+    Presenter ->> Tray : showBalloon("Норма выполнена!")
+    activate Tray
+    note right : <b>[asynchronous message]</b>\nСигнал Qt Signals/Slots
+    deactivate Tray
+end
 
-Presenter --> View : updateDisplay(score, streakInfo)
+Presenter --> View : updateCalendar(score, streakInfo)
 deactivate Presenter
 
-View --> User : Отображение зеленой ячейки и конфетти стрика
+View --> User : отображение статуса дня
 deactivate View
 @enduml
