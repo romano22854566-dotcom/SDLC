@@ -295,7 +295,7 @@ HabitFlow/
 - **ID:** `VIEW-013-Deployment`
 - **Title:** Диаграмма развёртывания настольного приложения HabitFlow C++
 - **Viewpoint:** Deployment & Physical Topology Viewpoint
-- **Representation:** Диаграмма развёртывания (`uml/img/deployment.png`, `uml/pdf/deployment.pdf`) фиксирует узел `Рабочая станция (Windows 10/11 / Ubuntu 22.04)` с двумя средами выполнения (`Desktop OS / Qt 6 Runtime` с артефактом `habitflow.exe` и `Local Storage` с файлами `habits_db.json`, `.bak`, `export_history.csv`, `habits_error.log`), связи `<<manifest>>` от объектных файлов к компонентам и внешние узлы ОС (`Системный трей ОС`, `Табличный редактор`).
+- **Representation:** Диаграмма развёртывания (`uml/img/deployment.png`, `uml/pdf/deployment.pdf`) фиксирует узел `Рабочая станция (Windows 10/11)` с двумя средами выполнения (`Desktop OS / Qt 6 Runtime` с артефактом `habitflow.exe` и `Local Storage` с базой `habits_db.json`, `.bak`, `export_history.csv`, `habits_error.log`), связи `<<manifest>>` от объектных файлов к компонентам и внешние узлы ОС (`Системный трей ОС`, `Табличный редактор`).
 - **Диаграмма:** ![Deployment Diagram](../uml/img/deployment.png)
 - **Traceability:** Реализует локальную автономность `SYS-Q-002` и сохранность данных `SYS-Q-003`.
 

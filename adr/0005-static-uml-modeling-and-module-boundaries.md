@@ -30,7 +30,7 @@
    - Выход за пределы подсистемы к внешним компонентам `OS File System` и `OS Audio & Tray` выполнен через порты на границе подсистемы по контрактам `File I/O` и `OS Notify`.
 
 3. **Диаграмма развёртывания (`uml/deployment.puml` / `VIEW-013`):**
-   - Целевой узел `<<device>> Рабочая станция (Windows 10/11 / Ubuntu 22.04)` содержит две среды выполнения:
+   - Целевой узел `<<device>> Рабочая станция (Windows 10/11)` содержит две среды выполнения:
      - `Desktop OS / Qt 6 Runtime`, где развёрнут артефакт `habitflow.exe` с объектами `habit_presenter.obj`, `discipline_calculator.obj` и `json_storage.obj`, связанными зависимостью `<<manifest>>` с логическими компонентами `Presenter & MVP`, `Core Domain` и `Persistence`.
      - `Local Storage (User Data Dir)` с постоянными артефактами данных `habits_db.json`, `habits_db.json.bak`, `export_history.csv` и `habits_error.log`.
    - Обновление исполняемого файла `habitflow.exe` не затрагивает каталог `Local Storage`, что гарантирует сохранность истории привычек пользователя между версиями ПО.
