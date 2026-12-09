@@ -14,6 +14,7 @@ skinparam component {
     BorderColor #000000
     ArrowColor #000000
     FontSize 15
+    FontStyle bold
 }
 
 component "<<subsystem>>\nHabitFlow C++" as Sys {

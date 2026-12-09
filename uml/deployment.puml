@@ -5,17 +5,20 @@ skinparam defaultFontSize 14
 skinparam shadowing false
 skinparam monochrome true
 skinparam roundCorner 0
-skinparam nodesep 40
+skinparam linetype ortho
+skinparam nodesep 45
 skinparam ranksep 50
 
 skinparam node {
     BackgroundColor #FFFFFF
     BorderColor #000000
     ArrowColor #000000
+    FontStyle bold
 }
-skinparam database {
+skinparam rectangle {
     BackgroundColor #FFFFFF
     BorderColor #000000
+    FontStyle bold
 }
 skinparam artifact {
     BackgroundColor #FFFFFF
@@ -27,7 +30,7 @@ skinparam component {
 }
 
 node "<<device>>\nРабочая станция (Windows 10/11)" as WS {
-    node "<<executionEnvironment>>\nDesktop OS / Qt 6 Runtime" as Runtime {
+    rectangle "<<executionEnvironment>>\nDesktop OS / Qt 6 Runtime" as Runtime {
         artifact "<<artifact>> habitflow.exe" as Exe {
             folder "<<folder>> habitflow" as Folder {
                 file "<<file>> habit_presenter.obj" as ObjPres
@@ -45,8 +48,9 @@ node "<<device>>\nРабочая станция (Windows 10/11)" as WS {
         CompMVP -(0- CompCore : IDiscipline
     }
 
-    node "<<executionEnvironment>>\nLocal Storage (User Data Dir)" as LocalDir {
-        database "habits_db.json\n(Local DB + .bak)" as DB
+    rectangle "<<executionEnvironment>>\nLocal Storage (User Data Dir)" as LocalDir {
+        artifact "<<artifact>>\nhabits_db.json" as DB
+        artifact "<<artifact>>\nhabits_db.json.bak" as Bak
         artifact "<<artifact>>\nexport_history.csv" as Csv
         artifact "<<artifact>>\nhabits_error.log" as Log
     }
@@ -63,5 +67,5 @@ node "<<device>>\nТабличный редактор" as Excel {
 }
 
 Runtime -right- OSTray : Qt API
-LocalDir -right- Excel : CSV (RFC 4180)
+LocalDir -right- Excel : CSV
 @enduml
