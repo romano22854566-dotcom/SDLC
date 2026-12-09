@@ -1,10 +1,10 @@
 @startuml
-title Диаграмма активности: Фиксация привычек и расчёт дисциплины (HabitFlow C++)
+title Диаграмма активности (AD-01): Фиксация привычек и расчёт дисциплины
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 12
-skinparam ConditionStyle inside
+skinparam ConditionStyle diamond
 
 skinparam activity {
     BackgroundColor #F8FAFC
@@ -32,36 +32,36 @@ skinparam note {
 
 start
 
-:Загрузка суточной формы и норм из UserSettings;
-:Ввод показателей (сон, вода +250/+500 мл, приёмы пищи);
+:Загрузить суточную форму и нормы UserSettings;
+:Ввести показатели (сон, вода +250/+500 мл, питание);
 
-if (Данные валидны?) then ([ ошибка ])
-    #FEF2F2:Подсветить поля и вывести предупреждение;
+if (Валидно?\n) then ([нет])
+    #FEF2F2:Подсветить поля и показать предупреждение;
     stop
-else ([ корректны ])
+else ([да])
     :Сформировать объект HabitRecord;
 endif
 
 :Рассчитать процент дисциплины D (5 привычек);
 
-if (Порог D >= 80%?) then ([ да ])
+if (D >= 80%?\n) then ([да])
     #F0FDF4:Инкрементировать стрик и рекорд;
     #F0FDF4:Статус «Успешный день» (Green);
-else ([ нет ])
+else ([нет])
     #FFF7ED:Сбросить текущий стрик в 0;
     #FFF7ED:Статус «Срыв нормы» (Yellow / Red);
 endif
 
-:Сериализовать данные в JSON-файл .tmp;
+:Сериализовать данные во временный файл .tmp;
 note right
   Примечание:
   Таймер отдыха 50/10 и трей
   работают асинхронно в фоне.
 end note
 
-if (Запись успешна?) then ([ ошибка I/O ])
-    #FEF2F2:Запись в habits_error.log\nи откат к резервной копии .bak;
-else ([ успешно ])
+if (Записано?\n) then ([ошибка I/O])
+    #FEF2F2:Записать ошибку в habits_error.log\nи восстановить копию .bak;
+else ([успешно])
     #F0FDF4:Выполнить fsync() и атомарную\nзамену fs::rename() -> habits_db.json;
 endif
 

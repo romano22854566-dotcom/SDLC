@@ -1,10 +1,10 @@
 @startuml
-title Диаграмма последовательности: Сценарий сохранения дня (sd SaveHabitDay)
+title Диаграмма последовательности (SD-01): Сохранение дня и расчёт дисциплины
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 6
-skinparam participantPadding 14
+skinparam participantPadding 18
 
 skinparam sequence {
     ArrowColor #1E3A5F
@@ -44,16 +44,16 @@ end note
 autonumber
 User -> View : clickSaveDay()
 activate View
-note right : <b>[synchronous message]</b>\nСинхронный вызов
+note right : <b>[execution specification]</b>\nПолоса активации
 
 View -> Presenter : saveRecord(recordData)
 activate Presenter
-note right : <b>[execution specification]</b>\nФокус управления
+note right : <b>[synchronous message]</b>\nСинхронный вызов
 
 Presenter -> Calc : calculateDailyScore(record, settings)
 activate Calc
 Calc --> Presenter : score (0..100%)
-note left : <b>[return message]</b>\nВозврат результата
+note left : <b>[return message]</b>\nОтветное сообщение
 deactivate Calc
 
 alt #FFFBEB D >= 80% (норма выполнена)
@@ -61,7 +61,8 @@ alt #FFFBEB D >= 80% (норма выполнена)
     activate Streak
     Streak --> Presenter : streakInfo (count, record)
     deactivate Streak
-else #FEF2F2 <color:transparent>__________________</color>D < 80% (срыв нормы)
+else #FEF2F2
+    note right of Presenter : <b>[альтернатива: D < 80%]</b>
     Presenter -> Streak : resetStreak()
     activate Streak
     Streak --> Presenter : streakInfo (0, record)
@@ -76,10 +77,13 @@ note over Storage
 end note
 
 ref over Storage
-  <b><color:#DC2626>[interaction use (ref)]</color></b>
   <b>Handle Atomic File Swap:</b>
   .tmp -> fsync() -> fs::rename()
 end ref
+note right of Storage
+  <b>[interaction use (ref)]</b>
+  Фрейм взаимодействия
+end note
 
 Storage --> Presenter : SaveResult(ok)
 deactivate Storage

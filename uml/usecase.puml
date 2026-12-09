@@ -32,42 +32,43 @@ skinparam actor {
 }
 
 left to right direction
-skinparam nodesep 20
-skinparam ranksep 60
+skinparam nodesep 22
+skinparam ranksep 65
 
 actor "Пользователь\n(Студент / Пользователь ПК)" as User
 
 rectangle "Десктопный трекер привычек «HabitFlow C++»" {
-    usecase "Экспортировать\nисторию в CSV" as UC_Export
-    usecase "Ввести показатели\nсна и питания" as UC_Data
-    usecase "Учесть порцию\nводы (+250 / +500 мл)" as UC_Water
-    usecase "Настроить целевые\nнормы привычек" as UC_Settings
-    usecase "Просмотреть\nкалендарь дисциплины" as UC_Calendar
-    usecase "Свернуть / восстановить\nокно в трей" as UC_Tray
+    usecase "UC-06\nЭкспортировать\nисторию в CSV" as UC_Export
+    usecase "UC-03\nНастроить целевые\nнормы привычек" as UC_Settings
+    usecase "UC-01\nВвести показатели\nсна и питания" as UC_Data
+    usecase "UC-02\nУчесть порцию\nводы (+250 / +500 мл)" as UC_Water
+    usecase "UC-04\nПросмотреть\nкалендарь дисциплины" as UC_Calendar
+    usecase "UC-05\nСвернуть / восстановить\nокно в трей" as UC_Tray
 
-    usecase "Валидировать\nдиапазоны данных" as UC_Validate #F0FDF4
-    usecase "Рассчитать суточный\nпроцент дисциплины" as UC_Calc #F0FDF4
-    usecase "Атомарно сохранить\nв JSON (Safe Save)" as UC_Save #F0FDF4
+    usecase "UC-07\nВалидировать\nдиапазоны данных" as UC_Validate #F0FDF4
+    usecase "UC-08\nРассчитать суточный\nпроцент дисциплины" as UC_Calc #F0FDF4
+    usecase "UC-09\nАтомарно сохранить\nв JSON (Safe Save)" as UC_Save #F0FDF4
 
-    usecase "Анализировать серию\nдней (стрик и рекорд)" as UC_Streak #FEFCE8
-    usecase "Подать звуковой сигнал\nотдыха (таймер 50/10)" as UC_Timer #FEFCE8
+    usecase "UC-10\nАнализировать серию\nдней (стрик и рекорд)" as UC_Streak #FEFCE8
+    usecase "UC-11\nПодать звуковой сигнал\nотдыха (таймер 50/10)" as UC_Timer #FEFCE8
 }
 
 actor "Файловая\nсистема ОС" as FS
 actor "Системный\nтаймер (QTimer)" as Timer
 
 User --> UC_Export
+User --> UC_Settings
 User --> UC_Data
 User --> UC_Water
-User --> UC_Settings
 User --> UC_Calendar
 User --> UC_Tray
 
+UC_Settings .[#166534].> UC_Validate : <<include>>
+UC_Settings .[#166534].> UC_Save : <<include>>
 UC_Data .[#166534].> UC_Validate : <<include>>
 UC_Data .[#166534].> UC_Calc : <<include>>
+UC_Water .[#166534].> UC_Validate : <<include>>
 UC_Water .[#166534].> UC_Calc : <<include>>
-UC_Settings .[#166534].> UC_Validate : <<include>>
-UC_Validate .[#166534].> UC_Save : <<include>>
 UC_Calc .[#166534].> UC_Save : <<include>>
 
 UC_Calendar <.[#B45309]. UC_Streak : <<extend>>
@@ -75,5 +76,5 @@ UC_Tray <.[#B45309]. UC_Timer : <<extend>>
 
 UC_Export --> FS
 UC_Save --> FS
-UC_Timer <-- Timer
+Timer --> UC_Timer
 @enduml

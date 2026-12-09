@@ -1,11 +1,11 @@
 @startuml
-title Диаграмма состояний: Жизненный цикл суточной записи (HabitRecord)
+title Диаграмма состояний (SM-01): Жизненный цикл суточной записи (HabitRecord)
 skinparam defaultFontName "Segoe UI"
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 12
-skinparam nodesep 45
-skinparam ranksep 45
+skinparam nodesep 70
+skinparam ranksep 60
 
 skinparam state {
     BackgroundColor #F8FAFC
@@ -50,15 +50,15 @@ state "Зафиксирована (Persisted)" as Persisted #EFF6FF {
 }
 
 Draft -down-> InProgress : inputHabitData()
-InProgress -down-> Evaluated : saveClicked() [данные валидны]
-InProgress -up-> Draft : resetDay() [подтверждено]
-Evaluated -up-> InProgress : editData() [корректировка]
+InProgress -up-> Draft : resetDay()\n[подтверждено]
+InProgress -down-> Evaluated : saveClicked()\n[данные валидны]
+Evaluated -up-> InProgress : editData()\n[корректировка]
 
-Evaluated -down-> Saving : commitRecord() [isDirty]
+Evaluated -down-> Saving : commitRecord()\n[isDirty]
 Saving -[#B91C1C]down-> IOError : ioError()
 IOError -[#B45309]up-> Saving : retrySave()
 
 Saving -[#166534]left-> Persisted : renameOk()
 Persisted -up-> InProgress : editSavedRecord()
-Persisted -down-> [*] : midnightRollover() / archive
+Persisted -down-> [*] : midnightRollover() /\nархивация
 @enduml
