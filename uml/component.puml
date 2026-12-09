@@ -1,17 +1,22 @@
 @startuml
+scale 2
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 12
+skinparam defaultFontSize 15
 skinparam shadowing false
 skinparam monochrome true
 skinparam roundCorner 0
 skinparam componentStyle uml2
+skinparam nodesep 60
+skinparam ranksep 65
+
 skinparam component {
     BackgroundColor #FFFFFF
     BorderColor #000000
     ArrowColor #000000
+    FontSize 15
 }
 
-component "<<subsystem>> HabitFlow C++" as Sys {
+component "<<subsystem>>\nHabitFlow C++" as Sys {
     component "Qt6 Desktop UI" as UI
     component "Presenter & MVP" as MVP
     component "Core Domain" as Core

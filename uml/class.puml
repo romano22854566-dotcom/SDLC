@@ -1,15 +1,21 @@
 @startuml
+scale 2
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 12
+skinparam defaultFontSize 13
 skinparam shadowing false
 skinparam monochrome true
 skinparam roundCorner 0
-skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 45
 hide circle
+
 skinparam class {
     BackgroundColor #FFFFFF
     BorderColor #000000
     ArrowColor #000000
+    FontSize 14
+    AttributeFontSize 12
 }
 
 class MainWindow {
@@ -76,13 +82,13 @@ class StreakInfo {
     - isStreakActive : bool
 }
 
-MainWindow --> HabitPresenter
-HabitPresenter --> IHabitStorage
-HabitPresenter --> DisciplineCalculator
-HabitPresenter --> StreakManager
+MainWindow -right-> HabitPresenter
+HabitPresenter -down-> IHabitStorage
+HabitPresenter -right-> DisciplineCalculator
+HabitPresenter -down-> StreakManager
 IHabitStorage <|.. JsonStorage
-IHabitStorage ..> HabitRecord
-HabitPresenter "1" *-- "0..*" HabitRecord
-HabitPresenter "1" *-- "1" UserSettings
-StreakManager ..> StreakInfo : <<create>>
+IHabitStorage .right.> HabitRecord
+HabitPresenter "1" *-down- "0..*" HabitRecord
+HabitPresenter "1" *-down- "1" UserSettings
+StreakManager .down.> StreakInfo : <<create>>
 @enduml

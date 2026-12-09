@@ -1,13 +1,21 @@
 @startuml
+scale 2
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 12
+skinparam defaultFontSize 14
 skinparam shadowing false
 skinparam monochrome true
 skinparam roundCorner 0
+skinparam nodesep 40
+skinparam ranksep 50
+
 skinparam node {
     BackgroundColor #FFFFFF
     BorderColor #000000
     ArrowColor #000000
+}
+skinparam database {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
 }
 skinparam artifact {
     BackgroundColor #FFFFFF
@@ -18,7 +26,7 @@ skinparam component {
     BorderColor #000000
 }
 
-node "<<device>>\nРабочая станция (Windows 10/11 / Linux)" as WS {
+node "<<device>>\nРабочая станция (Windows 10/11)" as WS {
     node "<<executionEnvironment>>\nDesktop OS / Qt 6 Runtime" as Runtime {
         artifact "<<artifact>> habitflow.exe" as Exe {
             folder "<<folder>> habitflow" as Folder {
@@ -38,23 +46,22 @@ node "<<device>>\nРабочая станция (Windows 10/11 / Linux)" as WS {
     }
 
     node "<<executionEnvironment>>\nLocal Storage (User Data Dir)" as LocalDir {
-        artifact "<<artifact>>\nhabits_db.json" as DB
-        artifact "<<artifact>>\nhabits_db.json.bak" as Bak
+        database "habits_db.json\n(Local DB + .bak)" as DB
         artifact "<<artifact>>\nexport_history.csv" as Csv
         artifact "<<artifact>>\nhabits_error.log" as Log
     }
 
-    Runtime -- LocalDir : File I/O (Win32 / POSIX)
+    Runtime -down- LocalDir : File I/O
 }
 
-node "<<device>>\nСистемный трей и аудио ОС" as OSTray {
-    [QSystemTrayIcon / QSoundEffect]
+node "<<device>>\nСистемный трей ОС" as OSTray {
+    component "QSystemTrayIcon / Audio"
 }
 
-node "<<device>>\nТабличный редактор (Excel / LibreOffice)" as Excel {
-    [CSV Viewer]
+node "<<device>>\nТабличный редактор" as Excel {
+    component "Excel / LibreOffice Calc"
 }
 
-WS -- OSTray : Qt Signals / OS API
-Csv -- Excel : CSV (RFC 4180 / UTF-8 BOM)
+Runtime -right- OSTray : Qt API
+LocalDir -right- Excel : CSV (RFC 4180)
 @enduml
