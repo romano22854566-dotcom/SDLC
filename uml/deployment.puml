@@ -1,0 +1,59 @@
+@startuml
+title Диаграмма развёртывания системы «HabitFlow C++»
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam node {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    ArrowColor #000000
+}
+skinparam artifact {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+}
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+}
+
+node "<<device>>\nРабочая станция (Windows 10/11 / Linux)" as WS {
+    node "<<executionEnvironment>>\nDesktop OS / Qt 6 Runtime" as Runtime {
+        artifact "<<artifact>> habitflow.exe" as Exe {
+            folder "<<folder>> habitflow" as Folder {
+                file "<<file>> habit_presenter.obj" as ObjPres
+                file "<<file>> discipline_calculator.obj" as ObjCalc
+                file "<<file>> json_storage.obj" as ObjStor
+            }
+        }
+        component "Presenter & MVP" as CompMVP
+        component "Core Domain" as CompCore
+        component "Persistence" as CompPersist
+
+        ObjPres ..> CompMVP : <<manifest>>
+        ObjCalc ..> CompCore : <<manifest>>
+        ObjStor ..> CompPersist : <<manifest>>
+        CompMVP -(0- CompCore : IDiscipline
+    }
+
+    node "<<executionEnvironment>>\nLocal Storage (User Data Dir)" as LocalDir {
+        artifact "<<artifact>>\nhabits_db.json" as DB
+        artifact "<<artifact>>\nhabits_db.json.bak" as Bak
+        artifact "<<artifact>>\nexport_history.csv" as Csv
+        artifact "<<artifact>>\nhabits_error.log" as Log
+    }
+
+    Runtime -- LocalDir : File I/O (Win32 / POSIX)
+}
+
+node "<<device>>\nСистемный трей и аудио ОС" as OSTray {
+    [QSystemTrayIcon / QSoundEffect]
+}
+
+node "<<device>>\nТабличный редактор (Excel / LibreOffice)" as Excel {
+    [CSV Viewer]
+}
+
+WS -- OSTray : Qt Signals / OS API
+Csv -- Excel : CSV (RFC 4180 / UTF-8 BOM)
+@enduml

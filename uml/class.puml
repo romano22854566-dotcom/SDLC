@@ -1,0 +1,86 @@
+@startuml
+title Диаграмма классов системы «HabitFlow C++»
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    ArrowColor #000000
+}
+
+class MainWindow {
+    - m_records : std::vector<HabitRecord>
+    - m_lastStreak : StreakInfo [0..1]
+    + onSaveDayClicked() : void
+    + updateCalendar(score : double, streak : StreakInfo) : void
+    + showNotification(title : string, msg : string) : void
+}
+
+class HabitPresenter {
+    - m_storage : IHabitStorage*
+    - m_calculator : DisciplineCalculator
+    - m_streakManager : StreakManager
+    + saveRecord(record : HabitRecord, settings : UserSettings) : void
+    + exportToCsv(path : string) : bool
+}
+
+interface IHabitStorage <<interface>> {
+    + load(outRecords : vector<HabitRecord>&, outSettings : UserSettings&) : bool
+    + saveAtomic(records : vector<HabitRecord>&, settings : UserSettings&) : bool
+}
+
+class JsonStorage {
+    - m_dbPath : std::string
+    + load(outRecords : vector<HabitRecord>&, outSettings : UserSettings&) : bool
+    + saveAtomic(records : vector<HabitRecord>&, settings : UserSettings&) : bool
+    - serializeToJson(records : vector<HabitRecord>&, settings : UserSettings&) : std::string
+    - logError(message : std::string) : void
+}
+
+class DisciplineCalculator {
+    + calculateDailyScore(record : HabitRecord, settings : UserSettings) : double
+    + isDaySuccessful(score : double, settings : UserSettings) : bool
+}
+
+class StreakManager {
+    + evaluateStreaks(history : vector<HabitRecord>&, threshold : double) : StreakInfo
+}
+
+class HabitRecord {
+    - date : std::string
+    - sleepHours : double
+    - mealsCount : int
+    - waterMl : int
+    - walkMinutes : int
+    - breakIntervals : int
+    - calculatedScore : double
+    - isCompleted : bool
+}
+
+class UserSettings {
+    - targetSleepHours : double
+    - targetMealsCount : int
+    - targetWaterMl : int
+    - targetWalkMinutes : int
+    - targetBreakIntervals : int
+    - successThreshold : double
+}
+
+class StreakInfo {
+    - currentStreak : int
+    - longestStreak : int
+    - isStreakActive : bool
+}
+
+MainWindow --> HabitPresenter
+HabitPresenter --> IHabitStorage
+HabitPresenter --> DisciplineCalculator
+HabitPresenter --> StreakManager
+IHabitStorage <|.. JsonStorage
+IHabitStorage ..> HabitRecord
+HabitPresenter "1" *-- "0..*" HabitRecord
+HabitPresenter "1" *-- "1" UserSettings
+StreakManager ..> StreakInfo : <<create>>
+@enduml

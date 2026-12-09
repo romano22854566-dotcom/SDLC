@@ -275,6 +275,30 @@ HabitFlow/
 - **Диаграмма:** ![Sequence Diagram](../uml/img/sequence.png)
 - **Traceability:** Реализует `SYS-F-001..006`, `SYS-F-011`, обосновано в [ADR-0004](../adr/0004-dynamic-uml-modeling-and-signal-slot-architecture.md).
 
+### 3.11 VIEW-011: Статическая модель классов (Class Viewpoint)
+- **ID:** `VIEW-011-Class`
+- **Title:** Диаграмма классов ядра и слоя представления HabitFlow C++
+- **Viewpoint:** Static Structure & Object Viewpoint
+- **Representation:** Диаграмма классов (`uml/img/class.png`, `uml/pdf/class.pdf`) описывает ключевые классы (`MainWindow`, `HabitPresenter`, `DisciplineCalculator`, `StreakManager`, `JsonStorage`), структуры данных (`HabitRecord`, `UserSettings`, `StreakInfo`) и интерфейс `IHabitStorage`. Отражены видимость атрибутов и операций, кратности связей (`1`, `0..*`, `0..1`), композиция, реализация интерфейса `..|>` и зависимость создания `<<create>>`.
+- **Диаграмма:** ![Class Diagram](../uml/img/class.png)
+- **Traceability:** Соответствует `include/*.h`, `SD-01` и обосновано в [ADR-0005](../adr/0005-static-uml-modeling-and-module-boundaries.md).
+
+### 3.12 VIEW-012: Модульная архитектура компонентов (Component Viewpoint)
+- **ID:** `VIEW-012-Component`
+- **Title:** Диаграмма компонентов подсистемы HabitFlow C++
+- **Viewpoint:** Component & Interface Viewpoint
+- **Representation:** Диаграмма компонентов (`uml/img/component.png`, `uml/pdf/component.pdf`) детализирует внутреннюю структуру `<<subsystem>> HabitFlow C++`: компоненты `Qt6 Desktop UI`, `Presenter & MVP`, `Core Domain`, `Tray & Timer`, `Persistence` и внешние подсистемы `OS File System`, `OS Audio & Tray`. Взаимодействие оформлено через порты и соединители сборки (`IPresenter`, `IDiscipline`, `IHabitStorage`, `INotify`, `File I/O`, `OS Notify`).
+- **Диаграмма:** ![Component Diagram](../uml/img/component.png)
+- **Traceability:** Реализует модульную изоляцию согласно `ADR-0003` и `ADR-0005`.
+
+### 3.13 VIEW-013: Топология развёртывания (Deployment Viewpoint)
+- **ID:** `VIEW-013-Deployment`
+- **Title:** Диаграмма развёртывания настольного приложения HabitFlow C++
+- **Viewpoint:** Deployment & Physical Topology Viewpoint
+- **Representation:** Диаграмма развёртывания (`uml/img/deployment.png`, `uml/pdf/deployment.pdf`) фиксирует узел `Рабочая станция (Windows 10/11 / Ubuntu 22.04)` с двумя средами выполнения (`Desktop OS / Qt 6 Runtime` с артефактом `habitflow.exe` и `Local Storage` с файлами `habits_db.json`, `.bak`, `export_history.csv`, `habits_error.log`), связи `<<manifest>>` от объектных файлов к компонентам и внешние узлы ОС (`Системный трей ОС`, `Табличный редактор`).
+- **Диаграмма:** ![Deployment Diagram](../uml/img/deployment.png)
+- **Traceability:** Реализует локальную автономность `SYS-Q-002` и сохранность данных `SYS-Q-003`.
+
 ---
 
 ## 4. Архитектурные решения (ADR)
@@ -297,6 +321,10 @@ HabitFlow/
    - *Статус:* Принято.
    - *Суть:* Обоснование событийно-ориентированного взаимодействия на сигналах и слотах Qt для синхронной обработки пользовательских действий и асинхронного таймера фоновой службы трея 50/10.
 
+5. **[ADR-005: Статическое UML-моделирование структуры, границ модулей и топологии развёртывания HabitFlow C++](adr/0005-static-uml-modeling-and-module-boundaries.md)**
+   - *Статус:* Принято.
+   - *Суть:* Разделение контрактов `IHabitStorage`/`IPresenter`/`IDiscipline`, композиция сущностей `HabitRecord`/`UserSettings` и изоляция исполняемого артефакта `habitflow.exe` от каталога данных `Local Storage`.
+
 ---
 
 ## 5. Приложения
@@ -307,6 +335,9 @@ HabitFlow/
 - Диаграмма активности UML: [`uml/img/activity.png`](../uml/img/activity.png)
 - Диаграмма состояний UML: [`uml/img/state.png`](../uml/img/state.png)
 - Диаграмма последовательности UML: [`uml/img/sequence.png`](../uml/img/sequence.png)
+- Диаграмма классов UML: [`uml/img/class.png`](../uml/img/class.png) / [`uml/pdf/class.pdf`](../uml/pdf/class.pdf)
+- Диаграмма компонентов UML: [`uml/img/component.png`](../uml/img/component.png) / [`uml/pdf/component.pdf`](../uml/pdf/component.pdf)
+- Диаграмма развёртывания UML: [`uml/img/deployment.png`](../uml/img/deployment.png) / [`uml/pdf/deployment.pdf`](../uml/pdf/deployment.pdf)
 - Исходные текстовые модели PlantUML: каталог [`uml/`](../uml/)
 - Глоссарий проекта: [`docs/glossary.md`](../docs/glossary.md)
 - Дополнительные спецификации: [`docs/supplementary-spec.md`](../docs/supplementary-spec.md)

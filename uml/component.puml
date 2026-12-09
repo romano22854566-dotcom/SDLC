@@ -1,0 +1,31 @@
+@startuml
+title Диаграмма компонентов системы «HabitFlow C++»
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam component {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    ArrowColor #000000
+}
+
+component "<<subsystem>> HabitFlow C++" as Sys {
+    component "Qt6 Desktop UI" as UI
+    component "Presenter & MVP" as MVP
+    component "Core Domain" as Core
+    component "Tray & Timer" as Tray
+    component "Persistence" as Persist
+
+    UI -(0- MVP : IPresenter
+    MVP -(0- Core : IDiscipline
+    MVP -(0- Persist : IHabitStorage
+    MVP -(0- Tray : INotify
+}
+
+component "OS File System" as OSFS
+component "OS Audio & Tray" as OSTray
+
+Persist -(0- OSFS : File I/O
+Tray -(0- OSTray : OS Notify
+@enduml
