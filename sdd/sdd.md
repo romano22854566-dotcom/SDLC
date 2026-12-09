@@ -281,7 +281,7 @@ HabitFlow/
 - **Viewpoint:** Static Structure & Object Viewpoint
 - **Representation:** Диаграмма классов (`uml/img/class.png`, `uml/pdf/class.pdf`) описывает ключевые классы (`MainWindow`, `HabitPresenter`, `DisciplineCalculator`, `StreakManager`, `JsonStorage`), структуры данных (`HabitRecord`, `UserSettings`, `StreakInfo`) и интерфейс `IHabitStorage`. Отражены видимость атрибутов и операций, кратности связей (`1`, `0..*`, `0..1`), композиция, реализация интерфейса `..|>` и зависимость создания `<<create>>`.
 - **Диаграмма:** ![Class Diagram](../uml/img/class.png)
-- **Traceability:** Соответствует `include/*.h`, `SD-01` и обосновано в [ADR-0005](../adr/0005-static-uml-modeling-and-module-boundaries.md).
+- **Traceability:** Соответствует `SD-01`, `REQ-FUNC-001..010` и обосновано в [ADR-0005](../adr/0005-static-uml-modeling-and-module-boundaries.md).
 
 ### 3.12 VIEW-012: Модульная архитектура компонентов (Component Viewpoint)
 - **ID:** `VIEW-012-Component`
