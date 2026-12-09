@@ -1,8 +1,9 @@
 @startuml
-title Диаграмма компонентов системы «HabitFlow C++»
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 12
 skinparam shadowing false
+skinparam monochrome true
+skinparam roundCorner 0
 skinparam componentStyle uml2
 skinparam component {
     BackgroundColor #FFFFFF

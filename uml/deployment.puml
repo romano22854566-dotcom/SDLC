@@ -1,8 +1,9 @@
 @startuml
-title Диаграмма развёртывания системы «HabitFlow C++»
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 12
 skinparam shadowing false
+skinparam monochrome true
+skinparam roundCorner 0
 skinparam node {
     BackgroundColor #FFFFFF
     BorderColor #000000

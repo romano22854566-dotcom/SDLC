@@ -1,9 +1,11 @@
 @startuml
-title Диаграмма классов системы «HabitFlow C++»
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 12
 skinparam shadowing false
+skinparam monochrome true
+skinparam roundCorner 0
 skinparam linetype ortho
+hide circle
 skinparam class {
     BackgroundColor #FFFFFF
     BorderColor #000000
